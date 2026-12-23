@@ -6,6 +6,7 @@ import { getAllWriteups, getWriteup } from "@/lib/writeups";
 import { extractToc } from "@/lib/toc";
 import { mdxComponents } from "@/components/mdx";
 import { WriteupIntro } from "@/components/WriteupIntro";
+import { Guide, SaveButton } from "@/components/Reader";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { TableOfContents } from "@/components/TableOfContents";
 import Link from "next/link";
@@ -50,11 +51,13 @@ export default async function WriteupPage({
     redirect(post.meta.externalUrl);
   }
 
+  const related = getAllWriteups().filter(p=>p.slug!==slug)
+    .sort((a,b)=>Number(b.event===post.meta.event)-Number(a.event===post.meta.event) || Number(b.category===post.meta.category)-Number(a.category===post.meta.category)).slice(0,2);
   const toc = extractToc(post.content);
 
   return (
     <>
-      <ReadingProgress />
+      <ReadingProgress minutes={parseInt(post.meta.readingTime,10) || 5} />
       <WriteupIntro title={post.meta.title} category={post.meta.category} />
       <Navbar />
       <main className="pt-28 pb-24">
@@ -108,7 +111,9 @@ export default async function WriteupPage({
                 <p className="mt-4 text-base leading-relaxed text-textSecondary">
                   {post.meta.excerpt}
                 </p>
+                <SaveButton slug={slug}/>
               </header>
+              <Guide slug={slug} toc={toc}/>
 
               {/* Collapsible table of contents (mobile / tablet) */}
               {toc.length > 0 && (
@@ -126,6 +131,10 @@ export default async function WriteupPage({
                 <MDXRemote source={post.content} components={mdxComponents} />
               </div>
             </article>
+            <aside className="mt-12 border-t border-border pt-6 lg:col-start-2">
+              <h2 className="mb-3 text-xl font-semibold">Related writeups</h2>
+              {related.map(p=><Link key={p.slug} href={"/writeups/"+p.slug} className="block py-2 text-accent">{p.title} →</Link>)}
+            </aside>
           </div>
         </Container>
       </main>

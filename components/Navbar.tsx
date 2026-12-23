@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X, FileDown } from "lucide-react";
 import Link from "next/link";
 import { ZanpaktoLogo } from "./ZanpaktoLogo";
+import { Studio } from "./Studio";
 import { profile } from "@/data/profile";
 
 const navItems = [
@@ -60,7 +61,7 @@ export function Navbar() {
           <span className="text-accent">{profile.handle}</span>
         </Link>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
             <li key={item.href}>
               <Link
@@ -74,10 +75,11 @@ export function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
+          <Studio />
           <a
             href="/Resume_JedJmili.pdf"
             download
-            className="hidden items-center gap-2 rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/20 md:inline-flex"
+            className="hidden items-center gap-2 rounded-md border border-accent/30 bg-accent/10 px-3 py-2 text-sm font-medium text-accent transition-colors hover:bg-accent/20 lg:inline-flex"
           >
             <FileDown className="h-4 w-4" aria-hidden="true" />
             Download CV
@@ -85,7 +87,7 @@ export function Navbar() {
 
           <button
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-textPrimary hover:bg-surface2 md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-md text-textPrimary hover:bg-surface2 lg:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
             aria-expanded={open}
             onClick={() => setOpen((v) => !v)}
@@ -102,7 +104,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25 }}
-            className="overflow-hidden border-t border-border/60 bg-background/95 backdrop-blur-md md:hidden"
+            className="overflow-hidden border-t border-border/60 bg-background/95 backdrop-blur-md lg:hidden"
           >
             <ul className="flex flex-col gap-1 px-5 py-4 sm:px-8">
               {navItems.map((item) => (

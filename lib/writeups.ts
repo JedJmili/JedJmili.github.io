@@ -8,6 +8,7 @@ export interface WriteupMeta {
   excerpt: string;
   date: string;
   category: string;
+  difficulty: string;
   event: string;
   tags: string[];
   readingTime: string;
@@ -37,6 +38,7 @@ export function getAllWriteups(): WriteupMeta[] {
       title: data.title ?? slug,
       excerpt: data.excerpt ?? "",
       date: data.date ?? "",
+      difficulty: data.difficulty ?? "Unrated",
       category: data.category ?? "General",
       event: data.event ?? "Other Writeups",
       tags: Array.isArray(data.tags) ? data.tags : [],

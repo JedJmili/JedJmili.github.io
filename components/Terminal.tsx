@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TerminalSquare } from "lucide-react";
+import { bankai, sound, unlock } from "./Studio";
+import { achievements } from "@/data/achievements";
 import { profile } from "@/data/profile";
 
 interface Line {
@@ -15,12 +17,21 @@ const OUTPUT: Record<string, string[]> = {
   help: [
     "Available commands:",
     "  help      show this help",
+    "  whoami    show identity",
+    "  writeups  open the archive",
+    "  achievements  list awards",
+    "  resume    open CV",
+    "  listen    tune in to a hidden signal",
     "  about     about me",
     "  skills    key skills",
     "  projects  selected projects",
     "  contact   how to reach me",
     "  clear     clear the terminal",
   ],
+  whoami: [profile.name + " / " + profile.handle, profile.role],
+  achievements: achievements.map(a => a.year + " · " + a.title + " · " + a.detail),
+  listen: ["Division 13 is transmitting. Try echo followed by its number."],
+  "echo 13": ["Order the fragments by sequence number. Submit with flag <word>.", "03: AI   01: BAN   02: K"],
   about: [
     host,
     "Computer Networks & Telecommunications engineering student at INSAT.",
@@ -68,7 +79,7 @@ export function Terminal() {
 
   const run = (raw: string) => {
     const cmd = raw.trim().toLowerCase();
-    const newLines: Line[] = [...history, { type: "input", text: `$ ${raw}` }];
+    const newLines: Line[] = [...history, { type: "input", text: raw }];
 
     if (!cmd) {
       setHistory([...newLines]);
@@ -80,7 +91,19 @@ export function Terminal() {
       return;
     }
 
-    const out = OUTPUT[cmd];
+    sound();
+    if (cmd === "writeups" || cmd === "resume") {
+      location.assign(cmd === "resume" ? "/Resume_JedJmili.pdf" : "/writeups");
+      return;
+    }
+    let out = Object.prototype.hasOwnProperty.call(OUTPUT,cmd) ? OUTPUT[cmd] : null;
+    if (cmd === "bankai") out = [bankai() ? "Bankai released. Run bankai again to seal it." : "Blade sealed."];
+    if (cmd.startsWith("flag ")) {
+      if (cmd === "flag bankai") {
+        unlock("flag");
+        out = ["Signal recovered. Try the recovered word as a command."];
+      } else out = ["Sequence mismatch. Try echo 13."];
+    }
     if (out) {
       out.forEach((line) => newLines.push({ type: "output", text: line }));
     } else {
@@ -93,7 +116,7 @@ export function Terminal() {
   };
 
   return (
-    <section className="relative py-24">
+    <section id="terminal" className="relative py-24">
       <div className="mx-auto w-full max-w-3xl px-5 sm:px-8">
         <div className="overflow-hidden rounded-xl border border-border bg-surface/80">
           <div className="flex items-center gap-2 border-b border-border bg-surface2 px-4 py-3">
@@ -115,7 +138,7 @@ export function Terminal() {
             {history.map((line, i) => (
               <div
                 key={i}
-                className={`whitespace-pre-wrap leading-relaxed ${
+                className={`whitespace-pre-wrap break-words leading-relaxed ${
                   line.type === "input"
                     ? "text-textPrimary"
                     : "text-textSecondary"
@@ -141,7 +164,7 @@ export function Terminal() {
           </div>
         </div>
         <p className="mt-3 text-center font-mono text-xs text-textMuted">
-          try: help · about · skills · projects · contact · clear
+          help · whoami · writeups · achievements · resume · listen
         </p>
       </div>
     </section>

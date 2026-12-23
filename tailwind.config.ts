@@ -8,18 +8,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        background: "#0a0c10",
-        surface: "#12151c",
-        surface2: "#171b24",
-        border: "#232a36",
+        background: "rgb(var(--base) / <alpha-value>)",
+        surface: "rgb(var(--panel) / <alpha-value>)",
+        surface2: "rgb(var(--raised) / <alpha-value>)",
+        border: "rgb(var(--line) / <alpha-value>)",
         accent: {
-          DEFAULT: "#38bdf8",
-          bright: "#7dd3fc",
-          dim: "#0ea5e9",
+          DEFAULT: "rgb(var(--accent) / <alpha-value>)",
+          bright: "rgb(var(--bright) / <alpha-value>)",
+          dim: "rgb(var(--dim) / <alpha-value>)",
         },
         textPrimary: "#e5e7eb",
         textSecondary: "#9aa3b2",
-        textMuted: "#5b6472",
+        textMuted: "#8a96a8",
         success: "#34d399",
         warning: "#fbbf24",
       },

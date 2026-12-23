@@ -1,3 +1,4 @@
+import { CopyBlock } from "./Reader";
 import type { MDXComponents } from "mdx/types";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -85,10 +86,10 @@ export const mdxComponents: MDXComponents = {
     />
   ),
   pre: (props) => (
-    <pre
-      className="my-6 overflow-x-auto rounded-lg border border-border bg-[#0d1016] p-4 font-mono text-sm leading-relaxed text-textPrimary"
+    <CopyBlock><pre
+      className="overflow-x-auto rounded-lg border border-border bg-[#0d1016] p-4 font-mono text-sm leading-relaxed text-textPrimary"
       {...props}
-    />
+    /></CopyBlock>
   ),
   code: (props) => {
     const inPre = (props as { "data-inline"?: string })["data-inline"];

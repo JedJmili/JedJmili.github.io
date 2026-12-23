@@ -13,6 +13,8 @@ import { useReducedMotion } from "framer-motion";
  */
 export function CursorGlow() {
   const reduce = useReducedMotion();
+  const blade = useRef<HTMLDivElement>(null);
+  const sparks = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
 
@@ -47,6 +49,11 @@ export function CursorGlow() {
       ringX += (x - ringX) * 0.16;
       ringY += (y - ringY) * 0.16;
       setDot();
+      if (blade.current) {
+        const dx=ringX-x, dy=ringY-y;
+        blade.current.style.transform = "translate("+x+"px,"+y+"px) rotate("+Math.atan2(dy,dx)+"rad) scaleX("+Math.min(96,Math.hypot(dx,dy))+")";
+      }
+      if(sparks.current) sparks.current.style.transform = "translate("+(ringX/innerWidth-.5)*32+"px,"+(ringY/innerHeight-.5)*24+"px)";
       raf = requestAnimationFrame(follow);
     };
 
@@ -68,10 +75,12 @@ export function CursorGlow() {
     const onDown = () => ring.dataset.pressed = "true";
     const onUp = () => ring.dataset.pressed = "false";
     const onLeave = () => {
+      if(blade.current) blade.current.style.opacity = "0";
       dot.style.opacity = "0";
       ring.style.opacity = "0";
     };
     const onEnter = () => {
+      if(blade.current) blade.current.style.opacity = "1";
       dot.style.opacity = "1";
       ring.style.opacity = "1";
     };
@@ -97,6 +106,10 @@ export function CursorGlow() {
 
   return (
     <>
+      <div className="reiatsu" aria-hidden="true" ref={sparks}>
+        {Array.from({length:26},(_,i)=><i key={i} style={{left:(i*37%100)+"%", width:2+i%3,height:2+i%3,animationDuration:(12+i%9)+"s",animationDelay:-(i*7%19)+"s"}}/>)}
+      </div>
+      <div className="blade" aria-hidden="true" ref={blade}/>
       <div
         ref={dotRef}
         className="cursor-dot"

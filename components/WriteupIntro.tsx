@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { sound } from "./Studio";
 import styles from "./WriteupIntro.module.css";
 
 export function WriteupIntro({ title, category }: { title: string; category: string }) {
@@ -20,7 +21,8 @@ export function WriteupIntro({ title, category }: { title: string; category: str
       if (event.key === "Escape" || event.key === "Tab") dismiss();
     }, options);
     motion.addEventListener("change", dismiss, options);
-    return () => controller.abort();
+    const timer = window.setTimeout(() => sound(true), 2900);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [done]);
 
   if (done) return null;

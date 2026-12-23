@@ -10,6 +10,7 @@ import { ProjectSection } from "@/components/ProjectSection";
 import { CTFSection } from "@/components/CTFSection";
 import { Certifications } from "@/components/Certifications";
 import { Timeline } from "@/components/Timeline";
+import { GithubActivity } from "@/components/GithubActivity";
 import { Terminal } from "@/components/Terminal";
 import { WriteupsSection } from "@/components/WriteupsSection";
 import { Contact } from "@/components/Contact";
@@ -36,6 +37,7 @@ export default function HomePage() {
         <Timeline />
         <WriteupsSection />
         <Terminal />
+        <GithubActivity />
         <Contact />
       </main>
       <Footer />
