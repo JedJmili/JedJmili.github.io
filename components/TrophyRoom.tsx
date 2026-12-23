@@ -15,15 +15,23 @@ const photos:Record<string,string>={
   "Securinets International Finals 2025":"finals.jpg",
 };
 
+const records = [...ctf.records];
+const finals = records.findIndex(r => r.year === "2026" && r.competition === "Securinets International Finals");
+const ctuc = records.findIndex(r => r.year === "2026" && r.competition === "Cybersecurity Tunisian University Championship");
+if (finals > ctuc && ctuc >= 0) {
+  const [entry] = records.splice(finals, 1);
+  records.splice(ctuc, 0, entry);
+}
+
 export function TrophyRoom() {
   const [index,setIndex]=useState(0);
-  const current=ctf.records[index];
+  const current=records[index];
   const photo=gallery.find(p=>p.filename===photos[current.competition+" "+current.year]);
   return <>
     <div className="grid gap-5 rounded-2xl border border-border bg-surface/80 p-4 sm:p-6 lg:grid-cols-2">
       <div className="order-last lg:order-first">
-        {ctf.records.map((record,i)=><div key={record.competition+record.year}>
-          {record.year!==ctf.records[i-1]?.year && <h3 className="my-3 font-mono text-sm tracking-widest text-accent">{record.year}</h3>}
+        {records.map((record,i)=><div key={record.competition+record.year}>
+          {record.year!==records[i-1]?.year && <h3 className="my-3 font-mono text-sm tracking-widest text-accent">{record.year}</h3>}
           <button className="flex w-full items-center gap-3 rounded-lg p-3 text-left text-sm hover:bg-surface2 aria-pressed:bg-surface2 aria-pressed:text-accent"
             aria-pressed={index===i} onClick={()=>{setIndex(i);unlock("trophy");}}>
             <Medal size={19} className={"shrink-0 "+(record.result==="1st Place"?"text-amber-300":"text-slate-300")}/>
