@@ -1,6 +1,4 @@
-.intro {
-  display: none;
-}
+.intro { display: none; }
 
 @media screen and (prefers-reduced-motion: no-preference) {
   .intro {
@@ -9,102 +7,222 @@
     inset: 0;
     z-index: 120;
     overflow: hidden;
-    pointer-events: none;
-    animation: finish 1050ms both;
+    cursor: pointer;
+    --ice: #65edff;
+    --red: #ff364c;
+    --size: min(46vh, 60vw, 470px);
+    animation: finish 4.2s both;
   }
 }
 
-.upper, .lower, .face {
+.upper, .lower, .face, .cut {
   position: absolute;
   inset: 0;
 }
 
 .upper, .lower {
-  animation: split 500ms 510ms cubic-bezier(.65, 0, .2, 1) both;
+  animation: split .9s 3.25s cubic-bezier(.65, 0, .2, 1) both;
 }
 
 .upper {
   --travel: -65%;
-  clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%);
+  clip-path: polygon(0 0, 100% 0, 100% 28%, 0 56%);
 }
 
 .lower {
-  --travel: 65%;
-  clip-path: polygon(0 calc(62% - 1px), 100% calc(38% - 1px), 100% 100%, 0 100%);
+  --travel: 75%;
+  clip-path: polygon(0 calc(56% - 1px), 100% calc(28% - 1px), 100% 100%, 0 100%);
 }
 
 .face {
   display: grid;
   place-items: center;
   background:
-    radial-gradient(ellipse at center, #103753aa, #060a11 74%),
-    linear-gradient(#38bdf817 1px, transparent 1px) center / 44px 44px,
-    linear-gradient(90deg, #38bdf817 1px, transparent 1px) center / 44px 44px,
-    #060a11;
+    radial-gradient(ellipse at 50% 42%, #0b354480, #04060a 72%),
+    linear-gradient(#53dfff15 1px, transparent 1px) center / 42px 42px,
+    linear-gradient(90deg, #53dfff15 1px, transparent 1px) center / 42px 42px,
+    #05090e;
+}
+
+.scope {
+  position: absolute;
+  top: 42%;
+  transform: translateY(-50%);
+  width: var(--size);
+  aspect-ratio: 1;
 }
 
 .dial {
   position: absolute;
-  width: 78vmin;
-  aspect-ratio: 1;
-  border: 1px solid #38bdf830;
+  inset: 0;
+  border: 1px solid #65edff44;
   border-radius: 50%;
-  box-shadow: 0 0 0 12px #38bdf807, inset 0 0 60px #38bdf809;
+  box-shadow: 0 0 0 10px #65edff08, inset 0 0 50px #65edff10;
+  animation: acquire 3.4s ease-out both;
 }
 
-.dial::before {
+.dial::before, .dial::after {
   content: "";
   position: absolute;
-  inset: 3%;
+  inset: 2%;
   border-radius: 50%;
-  background: repeating-conic-gradient(#7dd3fc66 0 .35deg, transparent .35deg 3deg);
+  background: repeating-conic-gradient(var(--ice) 0 .4deg, transparent .4deg 3deg);
   mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
-  animation: turn 1s ease-out both;
+}
+
+.dial::after {
+  inset: -2%;
+  background: repeating-conic-gradient(var(--red) 0 16deg, transparent 16deg 90deg);
+  mask-image: radial-gradient(closest-side, transparent 99%, black 99%);
+}
+
+.mask {
+  position: absolute;
+  width: 88%;
+  inset: 6%;
+  mix-blend-mode: screen;
+  animation: decode 1.25s .1s both;
+}
+
+.scan {
+  position: absolute;
+  width: 114%;
+  left: -7%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--ice), white, var(--ice), transparent);
+  box-shadow: 0 -6px 24px #38bdf870;
+  animation: scan 1.25s .1s both;
+}
+
+.kanji {
+  position: absolute;
+  inset: 0 -32%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--red);
+  font: 900 calc(var(--size) * .26)/1 "Yu Mincho", "Noto Serif JP", serif;
+  text-shadow: 0 0 36px #ff203c55;
+  animation: stamp .45s 1.3s both;
 }
 
 .label {
-  position: relative;
+  position: absolute;
+  top: calc(42% + var(--size) / 2 + 3vh);
+  width: min(94vw, 60rem);
   text-align: center;
-  width: min(90vw, 48rem);
-  animation: focus 260ms ease-out both;
+}
+
+.release, .category, .hud, .skip {
+  font-family: ui-monospace, monospace;
+  color: var(--ice);
+  font-size: clamp(10px, 1.45vh, 14px);
+  letter-spacing: .13em;
+}
+
+.release {
+  color: var(--red);
+  font-weight: bold;
+  letter-spacing: .65em;
+  padding-left: .65em;
+  animation: stamp .45s 1.3s both;
 }
 
 .title {
-  margin-top: 1rem;
-  color: #f0f9ff;
-  font-size: clamp(1.6rem, min(5vw, 8vh), 3.5rem);
+  margin: 1vh auto;
+  font-size: clamp(18px, min(3.6vw, 4.5vh), 44px);
   line-height: 1.08;
   font-weight: 750;
-  letter-spacing: -.045em;
+  letter-spacing: -.04em;
   text-wrap: balance;
+  color: #f4f9ff;
+  animation: rise .5s .32s both;
 }
+
+.category { animation: rise .5s .48s both; }
+
+.hud, .skip {
+  position: absolute;
+  top: max(1rem, 4vh);
+  animation: fade .3s 3s both;
+}
+
+.hud {
+  left: 4vw;
+  display: grid;
+  gap: .6rem;
+  padding-left: .8rem;
+  border-left: 2px solid var(--red);
+  color: white;
+}
+
+.hud b { color: var(--red); }
+.status { color: var(--ice); }
+.status::after { content: " ..."; animation: blink .5s steps(2) 6; }
+
+.skip {
+  right: 4vw;
+  cursor: pointer;
+  border: 1px solid #65edff55;
+  background: #060a11;
+  padding: .65rem .9rem;
+  border-radius: 4px;
+  letter-spacing: .04em;
+}
+
+.skip:hover, .skip:focus-visible { border-color: var(--ice); }
 
 .cut {
-  position: absolute;
-  inset: 0;
-  background: #ecfeff;
-  clip-path: polygon(0 62%, 100% 38%, 100% calc(38% + 2px), 0 calc(62% + 2px));
-  animation: slash 390ms 300ms both;
+  animation: slash .75s 2.8s both;
+  filter: drop-shadow(0 0 6px var(--red)) drop-shadow(0 0 14px var(--red));
 }
 
+.cut::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: white;
+  clip-path: polygon(0 56%, 100% 28%, 100% calc(28% + 3px), 0 calc(56% + 3px));
+}
+
+@media (max-height: 520px) {
+  .intro { --size: 39vh; }
+  .label { top: 65%; }
+  .category, .status { display: none; }
+}
+
+@keyframes decode {
+  from { clip-path: inset(0 0 100%); filter: brightness(2); }
+  to { clip-path: inset(0); filter: brightness(1); }
+}
+
+@keyframes scan {
+  from { top: 6%; opacity: 0; }
+  10%, 90% { opacity: 1; }
+  to { top: 94%; opacity: 0; }
+}
+
+@keyframes acquire {
+  from { transform: scale(1.3) rotate(-120deg); opacity: 0; }
+  40% { transform: scale(1) rotate(-20deg); opacity: 1; }
+  to { transform: rotate(15deg); }
+}
+
+@keyframes stamp {
+  from { opacity: 0; transform: scale(1.3); }
+  60% { opacity: 1; transform: scale(.96); }
+  to { transform: scale(1); }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes fade { to { opacity: 0; visibility: hidden; } }
 @keyframes slash {
-  from { transform: translate(-100%, 24%); }
+  from { transform: translate(-100%, 28%); }
   60% { transform: translate(0, 0); opacity: 1; }
   to { transform: translate(0, 0); opacity: 0; }
 }
-
-@keyframes split {
-  to { transform: translateY(var(--travel)); }
-}
-
-@keyframes turn {
-  from { transform: rotate(-24deg); }
-}
-
-@keyframes focus {
-  from { opacity: 0; transform: translateY(8px) scale(.97); }
-}
-
+@keyframes split { to { transform: translateY(var(--travel)); } }
 @keyframes finish {
   0%, 99% { visibility: visible; }
   100% { visibility: hidden; }
