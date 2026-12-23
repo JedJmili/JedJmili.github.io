@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, VolumeX, Compass, X, Award } from "lucide-react";
 import Link from "next/link";
+import { Eclipse, divisions, openEclipse } from "./Eclipse";
 
 export function read(key: string) {
   try { return localStorage.getItem("zan:" + key) || ""; } catch { return ""; }
@@ -63,12 +64,15 @@ export function sound(slash = false) {
 export function bankai() {
   const active = document.documentElement.classList.toggle("bankai");
   save("theme", active ? "bankai" : "");
-  if (active) unlock("bankai");
+  if (active) {
+    unlock("bankai");
+    openEclipse(true);
+  }
   sound(true);
   return active;
 }
 
-const divisions = ["home","about","skills","ctf","projects","achievements","certifications","experience","writeups","terminal","contact","github"];
+function impact() { sound(true); }
 
 export function Studio() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -98,6 +102,8 @@ export function Studio() {
     };
   },[]);
   return <>
+    <Eclipse seal={bankai} chime={impact}/>
+    {state.red && <button className="eclipse-key" aria-label="Open Crimson Eclipse" title="Crimson Eclipse" onClick={()=>openEclipse()}>XIII</button>}
     <button className="p-2 text-accent" aria-label="Soul Society navigation and settings" onClick={()=>dialog.current?.showModal()}><Compass size={21}/></button>
     <dialog className="society" ref={dialog} aria-label="Soul Society">
       <div className="flex items-center justify-between">
@@ -113,13 +119,16 @@ export function Studio() {
         <button className="control" aria-pressed={state.audio} onClick={()=>{save("audio",state.audio?"off":"on");sound();}}>
           {state.audio?<AudioLines size={16}/>:<VolumeX size={16}/>} Sound {state.audio?"on":"off"}
         </button>
-        {state.earned.includes("bankai") && <button className="control" aria-pressed={state.red} onClick={bankai}>Bankai {state.red?"on":"off"}</button>}
+        <button className="control" onClick={()=>{dialog.current?.close(); if(state.red) openEclipse(); else bankai();}}>
+          {state.red?"Thirteen blades":"Release Bankai"}
+        </button>
+        {state.red && <button className="control" onClick={bankai}>Seal Bankai</button>}
       </div>
       <h3 className="font-mono text-xs uppercase tracking-widest text-accent">Badges · {state.earned.length}/4</h3>
       <div className="mt-3 grid grid-cols-2 gap-3">
         {Object.entries(badges).map(([id,name])=><span key={id} className="flex items-center gap-1"><Award size={16}/>{state.earned.includes(id)?name:"Locked"}</span>)}
       </div>
-      <p className="mt-5 text-xs text-textSecondary">Hint · Try the name of the final release in the terminal.</p>
+      <p className="mt-5 text-xs text-textSecondary">Crimson Eclipse · Type bankai in the terminal to release or seal your blade.</p>
     </dialog>
     {toast && <div role="status" className="fixed bottom-6 right-5 rounded-lg border border-accent bg-background px-4 py-3 text-sm text-accent">Badge unlocked · {toast}</div>}
   </>;

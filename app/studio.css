@@ -101,3 +101,41 @@ html.bankai {
 @media (pointer:coarse) { .blade { display:none; } }
 @keyframes trace-step { from { opacity:.25; transform: translateX(-8px); } }
 .trace-step { animation:trace-step .32s ease-out; }
+
+.eclipse-trigger, .eclipse-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 14px;
+  height: 40px;
+  border-radius: 10px;
+  color: #ffc7be;
+  background: linear-gradient(110deg,#340a1e,#120911);
+  border: 1px solid #ff566767;
+  font: 500 13px ui-monospace, monospace;
+}
+.eclipse-trigger:hover, .eclipse-key:hover { border-color:#ff8d76; }
+.eclipse-trigger svg { color:#ff685e; }
+.eclipse-trigger .active-label,.bankai .sealed-label { display:none; }
+.bankai .active-label { display:inline; }
+.eclipse-key {
+  width:32px;
+  height:32px;
+  padding:0;
+  border-radius:50%;
+  background:#0e040a;
+  border:1px solid #ff8465;
+  font:italic 12px Georgia,serif;
+  box-shadow:0 0 12px #fc223888, inset 0 0 7px #b40522;
+}
+@media (max-width:360px) { .eclipse-key { display:none; } }
+@media (min-width:1024px) and (max-width:1120px) {
+  .bankai nav[aria-label="Main navigation"] ul a { padding-inline:7px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .eclipse-key { animation: eclipse-pulse 3.5s ease-in-out infinite alternate; }
+  @keyframes eclipse-pulse {
+    to { box-shadow:0 0 17px #ff3047bd, inset 0 0 12px #e6072b; }
+  }
+}
