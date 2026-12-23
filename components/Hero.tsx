@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Mail, Github, Linkedin, Activity } from "lucide-react";
 import { bankai } from "./Studio";
-import { openEclipse } from "./Eclipse";
+import { openBankai } from "./Eclipse";
 import { Eclipse as EclipseIcon } from "lucide-react";
 import { profile } from "@/data/profile";
 import { socials } from "@/data/socials";
@@ -174,12 +174,12 @@ export function Hero() {
                 className="mt-8 flex flex-wrap items-center gap-3"
               >
                 <button className="eclipse-trigger" onClick={()=>{
-                  if(document.documentElement.classList.contains("bankai")) openEclipse();
+                  if(document.documentElement.classList.contains("bankai")) openBankai();
                   else bankai();
                 }}>
                   <EclipseIcon size={16}/>
                   <span className="sealed-label">Release Bankai</span>
-                  <span className="active-label">Crimson Eclipse</span>
+                  <span className="active-label">Choose Bankai</span>
                 </button>
                 {availableSocials.map((s) => {
                   const Icon = iconMap[s.label] ?? Github;

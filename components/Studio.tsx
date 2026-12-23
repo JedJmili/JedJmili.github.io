@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, VolumeX, Compass, X, Award } from "lucide-react";
 import Link from "next/link";
-import { Eclipse, divisions, openEclipse } from "./Eclipse";
+import { Bankai, divisions, openBankai } from "./Eclipse";
 
 export function read(key: string) {
   try { return localStorage.getItem("zan:" + key) || ""; } catch { return ""; }
@@ -66,13 +66,12 @@ export function bankai() {
   save("theme", active ? "bankai" : "");
   if (active) {
     unlock("bankai");
-    openEclipse(true);
+    openBankai();
   }
-  sound(true);
+  if (!active) sound(true);
   return active;
 }
 
-function impact() { sound(true); }
 
 export function Studio() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -80,6 +79,7 @@ export function Studio() {
   const [toast,setToast]=useState("");
   useEffect(()=>{
     const update=()=>{
+      document.documentElement.dataset.form=read("form") || "byakuya";
       const red=read("theme")==="bankai";
       document.documentElement.classList.toggle("bankai",red);
       setState({audio:read("audio")==="on",red,earned:Object.keys(badges).filter(id=>read(id))});
@@ -102,8 +102,8 @@ export function Studio() {
     };
   },[]);
   return <>
-    <Eclipse seal={bankai} chime={impact}/>
-    {state.red && <button className="eclipse-key" aria-label="Open Crimson Eclipse" title="Crimson Eclipse" onClick={()=>openEclipse()}>XIII</button>}
+    <Bankai seal={bankai} menu={()=>dialog.current?.showModal()} enabled={state.audio} read={read} save={save}/>
+    {state.red && <button className="eclipse-key" aria-label="Open Bankai releases" title="Bankai releases" onClick={()=>openBankai()}>卍解</button>}
     <button className="p-2 text-accent" aria-label="Soul Society navigation and settings" onClick={()=>dialog.current?.showModal()}><Compass size={21}/></button>
     <dialog className="society" ref={dialog} aria-label="Soul Society">
       <div className="flex items-center justify-between">
@@ -119,8 +119,8 @@ export function Studio() {
         <button className="control" aria-pressed={state.audio} onClick={()=>{save("audio",state.audio?"off":"on");sound();}}>
           {state.audio?<AudioLines size={16}/>:<VolumeX size={16}/>} Sound {state.audio?"on":"off"}
         </button>
-        <button className="control" onClick={()=>{dialog.current?.close(); if(state.red) openEclipse(); else bankai();}}>
-          {state.red?"Thirteen blades":"Release Bankai"}
+        <button className="control" onClick={()=>{dialog.current?.close(); if(state.red) openBankai(); else bankai();}}>
+          {state.red?"Choose Bankai":"Release Bankai"}
         </button>
         {state.red && <button className="control" onClick={bankai}>Seal Bankai</button>}
       </div>
@@ -128,7 +128,7 @@ export function Studio() {
       <div className="mt-3 grid grid-cols-2 gap-3">
         {Object.entries(badges).map(([id,name])=><span key={id} className="flex items-center gap-1"><Award size={16}/>{state.earned.includes(id)?name:"Locked"}</span>)}
       </div>
-      <p className="mt-5 text-xs text-textSecondary">Crimson Eclipse · Type bankai in the terminal to release or seal your blade.</p>
+      <p className="mt-5 text-xs text-textSecondary">Bankai releases · Type bankai in the terminal to release or seal your blade.</p>
     </dialog>
     {toast && <div role="status" className="fixed bottom-6 right-5 rounded-lg border border-accent bg-background px-4 py-3 text-sm text-accent">Badge unlocked · {toast}</div>}
   </>;

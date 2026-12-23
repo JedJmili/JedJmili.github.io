@@ -139,3 +139,24 @@ html.bankai {
     to { box-shadow:0 0 17px #ff3047bd, inset 0 0 12px #e6072b; }
   }
 }
+
+html.bankai[data-form="byakuya"] {
+  --accent: 255 154 189; --bright: 255 210 230; --dim: 221 77 136;
+  --line: 76 38 62; --panel: 25 12 22; --raised: 42 20 33;
+}
+html.bankai[data-form="toshiro"] {
+  --accent: 142 234 255; --bright: 210 246 255; --dim: 50 166 214;
+  --base: 3 10 19; --line: 22 60 78; --panel: 8 21 34; --raised: 13 34 55;
+}
+html.bankai[data-form="yamamoto"] {
+  --accent: 255 173 88; --bright: 255 222 159; --dim: 219 95 30;
+  --base: 16 7 4; --line: 79 42 19; --panel: 32 14 8; --raised: 48 23 10;
+}
+.bankai[data-form="toshiro"] body::before { filter:grayscale(1) sepia(1) saturate(4) hue-rotate(150deg); }
+.bankai[data-form="yamamoto"] body::before { filter:grayscale(1) sepia(1) saturate(5) hue-rotate(340deg); }
+.bankai[data-form="byakuya"] .reiatsu i { border-radius:90% 0; width:6px!important; height:10px!important; }
+.bankai :is(.eclipse-trigger,.eclipse-key) {
+  color:var(--color-accent); border-color:rgb(var(--accent)/.6);
+  background:rgb(var(--panel)); animation:none; box-shadow:0 0 15px rgb(var(--accent)/.16);
+}
+.bankai .eclipse-trigger svg {color:inherit}

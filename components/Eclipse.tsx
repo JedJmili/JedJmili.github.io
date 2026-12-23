@@ -1,101 +1,113 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { RotateCcw, X } from "lucide-react";
+import { Compass, Flower2, Moon, Snowflake, Flame, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
+import { ReleaseArt } from "./ReleaseArt";
 import styles from "./Eclipse.module.css";
 
 export const divisions = ["home","about","skills","ctf","projects","achievements","certifications","experience","writeups","terminal","contact","github"];
-const names = ["Home","About","Skills","CTF","Projects","Trophy room","Certificates","Experience","Writeups","Terminal","Contact","GitHub","Seal Bankai"];
 
-export function openEclipse(play = false) {
-  window.dispatchEvent(new CustomEvent("eclipse", { detail: play }));
+const forms = [
+  {id:"byakuya", name:"Senbonzakura Kageyoshi", jp:"千本桜景厳", owner:"Byakuya Kuchiki", color:"#ff9abd", icon:Flower2, source:"841b8a71-a947-4c24-8e6d-4b1c1d98e130"},
+  {id:"ichigo", name:"Tensa Zangetsu", jp:"天鎖斬月", owner:"Ichigo Kurosaki", color:"#ff544b", icon:Moon, source:"21f0b1f7-de74-4f10-84c3-0fe50fae5245"},
+  {id:"toshiro", name:"Daiguren Hyōrinmaru", jp:"大紅蓮氷輪丸", owner:"Tōshirō Hitsugaya", color:"#8eeaff", icon:Snowflake, source:"ed8b7f39-8326-4785-b770-7712d6489fdd"},
+  {id:"yamamoto", name:"Zanka no Tachi", jp:"残火の太刀", owner:"Genryūsai Yamamoto", color:"#ffad58", icon:Flame, source:"84b73dd2-36ca-4745-b0d0-fe4afeca0753"},
+];
+
+export function openBankai() {
+  window.dispatchEvent(new Event("bankai-open"));
 }
 
-function Blade({index}:{index:number}) {
-  return <>
-    <svg viewBox="0 0 60 210" aria-hidden="true" className={styles.sword}>
-      <path d="M30 1 42 52 36 137 30 150 24 137 18 52Z" fill="#340811" stroke="currentColor" strokeWidth="1.2"/>
-      <path d="M30 1 42 52 36 137 32 143 35 55Z" fill="#fff1e3"/>
-      <path d="M30 1 29 122 22 56Z" fill="currentColor"/>
-      <path d="M30 44 33 60 30 96 27 60Z" fill="#0b0105"/>
-      <path d="M29 135 30 112 31 135 53 128 43 142 33 146 33 181 30 187 27 181 27 146 17 142 7 128Z" fill="#140007" stroke="currentColor" strokeWidth="1.5"/>
-      <path d="M26 149 34 156 26 163 34 170 26 177M34 149 26 156 34 163 26 170 34 177" stroke="currentColor" fill="none"/>
-      <path d="M30 130 36 138 30 146 24 138Z" fill="#ffd4a8"/>
-    </svg>
-    <span>{index===12?"XIII":names[index]}</span>
-  </>;
+interface Props {
+  seal:()=>void;
+  menu:()=>void;
+  read:(key:string)=>string;
+  save:(key:string,value:string)=>void;
+  enabled:boolean;
 }
 
-export function Eclipse({seal, chime}:{seal:()=>void; chime:()=>void}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [scene,setScene]=useState<"closed"|"release"|"map">("closed");
-  const [selected,setSelected]=useState(-1);
+export function Bankai({seal,menu,read,save,enabled}:Props) {
+  const dialog=useRef<HTMLDialogElement>(null);
+  const audio=useRef<HTMLAudioElement>(null);
+  const [index,setIndex]=useState(0);
+  const [take,setTake]=useState(0);
+  const [error,setError]=useState(false);
+  const form=forms[index];
   const close=()=>dialog.current?.close();
-  const play=(intro:boolean)=>{
-    setSelected(-1);
-    setScene(intro && !matchMedia("(prefers-reduced-motion: reduce)").matches ? "release" : "map");
-  };
+
+  function voice(id:string,play:boolean) {
+    const player=audio.current;
+    if(!player) return;
+    player.pause();
+    setError(false);
+    if(!play) return;
+    player.src="/audio/bankai/"+id+".mp3";
+    player.volume=.72;
+    void player.play().catch(e=>{if(e.name!=="AbortError") setError(true);});
+  }
+
   useEffect(()=>{
-    const show=(event:Event)=>{
-      play((event as CustomEvent<boolean>).detail);
+    const show=()=>{
+      const i=Math.max(0,forms.findIndex(f=>f.id===read("form")));
+      setIndex(i);
+      setTake(n=>n+1);
       dialog.current?.showModal();
+      voice(forms[i].id,read("audio")==="on");
     };
-    window.addEventListener("eclipse",show);
-    const element=dialog.current;
-    return ()=>{window.removeEventListener("eclipse",show);element?.close();};
-  },[]);
-  const releasing=scene==="release";
-  useEffect(()=>{
-    if(!releasing) return;
-    const impact=window.setTimeout(chime,1950);
-    const end=window.setTimeout(()=>setScene("map"),4650);
-    return ()=>{clearTimeout(impact); clearTimeout(end);};
-  },[releasing,chime]);
-  return <dialog ref={dialog} className={styles.sky} aria-label="Bankai · Crimson Eclipse"
-    onClose={()=>{setScene("closed");setSelected(-1);}}>
-    {scene!=="closed" && <div className={styles.stage+" "+(releasing?styles.release:"")}>
-      <div className={styles.field} aria-hidden="true">
-        {Array.from({length:58},(_,i)=><i key={i} style={{
-          left:(i*47%101)+"%", top:(i*31%97)+"%",
-          animationDelay:-(i%11)*.74+"s", animationDuration:(4+i%6)+"s",
-          width:2+i%4, height:4+i%8,
-        }}/>)}
-      </div>
-      <button className={styles.close} aria-label="Close Crimson Eclipse" onClick={close}><X size={22}/></button>
-      <header>
-        <p>卍解 <span> / </span> BANKAI</p>
-        <h2>Crimson Eclipse</h2>
-      </header>
-      <div className={styles.orbit}>
-        <div className={styles.corona}/>
-        <div className={styles.sun}>
-          <span>{selected<0?"XIII":String(selected+1).padStart(2,"0")}</span>
-          <strong>{selected<0?"Blades":names[selected]}</strong>
+    window.addEventListener("bankai-open",show);
+    return ()=>window.removeEventListener("bankai-open",show);
+  },[read]);
+
+  function release(i:number,play=enabled) {
+    setIndex(i);
+    setTake(n=>n+1);
+    save("form",forms[i].id);
+    voice(forms[i].id,play);
+  }
+  return <dialog ref={dialog} className={styles.sky} aria-label="Bankai releases"
+    style={{"--ink":form.color} as CSSProperties}
+    onClose={()=>{audio.current?.pause();setTake(0);}}
+    onKeyDown={e=>{
+      if(e.key==="ArrowRight"||e.key==="ArrowLeft") {
+        e.preventDefault();
+        release((index+(e.key==="ArrowRight"?1:forms.length-1))%forms.length);
+      }
+    }}>
+    <audio ref={audio} preload="none"/>
+    {take>0 && <div className={styles.stage}>
+      <ReleaseArt key={take} id={form.id} color={form.color}/>
+      <header className={styles.tools}>
+        <button onClick={()=>{close();menu();}}><Compass/> Sections</button>
+        <div>
+          <button aria-pressed={enabled} onClick={()=>{
+            save("audio",enabled?"off":"on");
+            if(enabled) voice(form.id,false); else release(index,true);
+          }}>{enabled?<Volume2/>:<VolumeX/>} Sound {enabled?"on":"off"}</button>
+          <button aria-label="Close Bankai" onClick={close}><X/></button>
         </div>
-        {names.map((name,i)=>{
-          const props={
-            className:styles.blade, "aria-label":i===12?"Seal Bankai with blade XIII":name,
-            style:{"--angle":((i+1)*360/13)+"deg","--delay":(.65+i*.1)+"s"} as CSSProperties,
-            onMouseEnter:()=>setSelected(i),onMouseLeave:()=>setSelected(-1),
-            onFocus:()=>setSelected(i), onBlur:()=>setSelected(-1),
-            tabIndex:releasing?-1:0,
-          };
-          return i===12?<button key={name} {...props} onClick={()=>{close();seal();}}><Blade index={i}/></button>:
-            <Link key={name} {...props} href={"/#"+divisions[i]} onClick={close}><Blade index={i}/></Link>;
-        })}
+      </header>
+      <div className={styles.center} key={"title"+take} aria-live="polite">
+        <p className={styles.kicker}>卍解 &nbsp; BANKAI &nbsp; / &nbsp; 0{index+1}</p>
+        <div lang="ja" className={styles.kanji}>{form.jp}</div>
+        <h2>{form.name}</h2>
+        <p className={styles.owner}>{form.owner}</p>
       </div>
-      <footer>
-        {releasing ? <><p>Twelve blades open the way. The thirteenth seals it.</p>
-          <button onClick={()=>setScene("map")}>Skip to blades →</button></> :
-          <><p>Choose a blade to travel. XIII seals Bankai.</p>
-          <div className={styles.actions}>
-            <button onClick={()=>{close();seal();}}>Seal Bankai</button>
-            <button className={styles.replay} onClick={()=>play(true)}><RotateCcw size={14}/> Replay</button>
-            <button onClick={close}>Continue →</button>
-          </div></>}
+      <footer className={styles.dock}>
+        <div className={styles.choices}>
+          {forms.map(({id,owner,icon:Icon,color},i)=><button key={id} aria-pressed={i===index}
+            style={{"--tint":color} as CSSProperties} onClick={()=>release(i)}>
+            <Icon/><span>{owner.split(" ")[i===3?1:0]}</span>
+          </button>)}
+        </div>
+        <div className={styles.actions}>
+          <button onClick={()=>{close();seal();}}>Seal Bankai</button>
+          <button onClick={()=>release(index)}><RotateCcw/> Replay</button>
+          <button onClick={close}>Continue →</button>
+        </div>
+        <a href={"https://tuna.voicemod.net/sound/"+form.source} target="_blank" rel="noreferrer">
+          {error?"Audio unavailable · Open clip ↗":"Voice clip · Voicemod Tuna ↗"}
+        </a>
       </footer>
-      {releasing && <div className={styles.strike}/>}
     </div>}
   </dialog>;
 }

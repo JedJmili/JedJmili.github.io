@@ -21,7 +21,7 @@ const OUTPUT: Record<string, string[]> = {
     "  writeups  open the archive",
     "  achievements  list awards",
     "  resume    open CV",
-    "  bankai    release or seal Crimson Eclipse",
+    "  bankai    choose or seal a Bankai",
     "  listen    tune in to a hidden signal",
     "  about     about me",
     "  skills    key skills",
@@ -98,7 +98,7 @@ export function Terminal() {
       return;
     }
     let out = Object.prototype.hasOwnProperty.call(OUTPUT,cmd) ? OUTPUT[cmd] : null;
-    if (cmd === "bankai") out = [bankai() ? "Bankai · Crimson Eclipse. Use XIII to reopen the blades or type bankai to seal." : "Blade sealed."];
+    if (cmd === "bankai") out = [bankai() ? "Bankai released. Use the compass to switch releases or type bankai to seal." : "Blade sealed."];
     if (cmd.startsWith("flag ")) {
       if (cmd === "flag bankai") {
         unlock("flag");
