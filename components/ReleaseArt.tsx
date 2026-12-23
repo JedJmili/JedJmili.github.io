@@ -5,7 +5,7 @@ import { useEffect, useRef } from "react";
 const tau=Math.PI*2;
 const ease=(x:number)=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 
-export function ReleaseArt({id,color}:{id:string;color:string}) {
+export function ReleaseArt({id,color,ambient=false}:{id:string;color:string;ambient?:boolean}) {
   const ref=useRef<HTMLCanvasElement>(null);
   useEffect(()=>{
     const el=ref.current;
@@ -17,15 +17,16 @@ export function ReleaseArt({id,color}:{id:string;color:string}) {
     // Seed the particle field so replaying the release repeats its choreography.
     let seed=8473;
     const rand=()=>((seed=seed*16807%2147483647)/2147483647);
-    const particles=Array.from({length:520},()=>({
+    const particles=Array.from({length:ambient?220:520},()=>({
       x:rand(),y:rand(),z:rand(),a:rand()*tau,v:rand(),k:rand(),
     }));
     const petal=new Path2D("M0 0 Q-12 -11 -3 -21 L0 -17 L3 -21 Q13 -12 0 0");
     const draw=(now:number)=>{
       if(!media.matches) frame=requestAnimationFrame(draw);
-      if(now-last<30) return;
+      if(now-last<(ambient?48:30)) return;
       last=now;
-      const t=media.matches?4.1:(now-start)/1000;
+      const elapsed=(now-start)/1000;
+      const t=media.matches ? 4.1 : ambient ? 4.1+elapsed*.42 : elapsed;
       const size=Math.min(w,h);
       const cx=w*.5, cy=h*.43;
       const reveal=ease(t/1.65);
@@ -56,14 +57,24 @@ export function ReleaseArt({id,color}:{id:string;color:string}) {
           ctx.scale(s*Math.cos(t*1.8+p.a),s);
           ctx.globalAlpha=(.32+p.k*.64)*reveal;
           ctx.fillStyle=["#fff4f9","#ffadc9","#e84286","#f87bb3"][i%4];
-          ctx.fill(petal);
+          if(ambient && i%13===0) {
+            // A few full cherry blossoms among the loose petals.
+            ctx.scale(.66,.66);
+            for(let j=0;j<5;j++){
+              ctx.rotate(tau/5);
+              ctx.fill(petal);
+            }
+            ctx.fillStyle="#ffe2a6";
+            ctx.beginPath();ctx.arc(0,0,3,0,tau);ctx.fill();
+          } else ctx.fill(petal);
           ctx.restore();
         }
       } else if(id==="ichigo"){
+        if(ambient) ctx.translate(w*.21,0);
         ctx.rotate(-.38);
         const r=size*(.405+.014*Math.sin(t*2));
         const sweep=ease((t-.28)/1.2);
-        for(let i=0;i<190;i++){
+        for(let i=0;i<(ambient?86:190);i++){
           const p=particles[i];
           const x=((p.x+t*(.12+p.v*.18))%1-.5)*w*1.8;
           const y=(p.y-.5)*h*1.75;
@@ -135,14 +146,17 @@ export function ReleaseArt({id,color}:{id:string;color:string}) {
           grad.addColorStop(0,"#9c0f0000");
           grad.addColorStop(.45,"#ef300027");
           grad.addColorStop(.8,"#fc4c0090");
-          grad.addColorStop(1,"#ffe08d");
+          grad.addColorStop(1,ambient?"#ff660f85":"#ffe08d");
           ctx.fillStyle=grad;
-          ctx.globalAlpha=.77;
+          ctx.globalAlpha=ambient ? .52 :.77;
           ctx.beginPath();ctx.moveTo(-cx,h);
           for(let i=0;i<=90;i++){
             const x=(i/90-.5)*w;
             const noise=.12*Math.sin(i*.52+t*3)+.08*Math.cos(i*1.75-t*4+layer)+.1*Math.sin(i*2.4+t*1.7);
-            const rise=h*(.32+Math.abs(x/w)*.86+noise-layer*.078)*reveal;
+            const height=ambient
+              ? .14 + .55*Math.pow(Math.abs(x/w)*2,4) + noise*.42 - layer*.036
+              : .32 + Math.abs(x/w)*.86 + noise - layer*.078;
+            const rise=h*height*reveal;
             const y=h*.57-rise;
             ctx.quadraticCurveTo(x-10,y+55,x+12*Math.sin(i+t*2),y);
           }
@@ -162,7 +176,7 @@ export function ReleaseArt({id,color}:{id:string;color:string}) {
     const resize=()=>{
       w=el.clientWidth;h=el.clientHeight;
       if(!w||!h) return;
-      dpr=Math.min(1.6,devicePixelRatio);
+      dpr=Math.min(ambient?1:1.6,devicePixelRatio);
       el.width=Math.round(w*dpr);el.height=Math.round(h*dpr);
       cancelAnimationFrame(frame);
       last=-100;
@@ -176,6 +190,6 @@ export function ReleaseArt({id,color}:{id:string;color:string}) {
       media.removeEventListener("change",resize);
       cancelAnimationFrame(frame);
     };
-  },[id,color]);
+  },[id,color,ambient]);
   return <canvas ref={ref} aria-hidden="true"/>;
 }

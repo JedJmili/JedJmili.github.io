@@ -154,7 +154,7 @@ html.bankai[data-form="yamamoto"] {
 }
 .bankai[data-form="toshiro"] body::before { filter:grayscale(1) sepia(1) saturate(4) hue-rotate(150deg); }
 .bankai[data-form="yamamoto"] body::before { filter:grayscale(1) sepia(1) saturate(5) hue-rotate(340deg); }
-.bankai[data-form="byakuya"] .reiatsu i { border-radius:90% 0; width:6px!important; height:10px!important; }
+.bankai .reiatsu { display:none; }
 .bankai :is(.eclipse-trigger,.eclipse-key) {
   color:var(--color-accent); border-color:rgb(var(--accent)/.6);
   background:rgb(var(--panel)); animation:none; box-shadow:0 0 15px rgb(var(--accent)/.16);

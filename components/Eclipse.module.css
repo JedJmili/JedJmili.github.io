@@ -1,3 +1,21 @@
+.ambient {
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.42;
+  mask-image:radial-gradient(ellipse at center,#0005 0%,#000a 55%,black 92%);
+}
+.ambient canvas {width:100%;height:100%;display:block}
+.ambient[data-bankai="byakuya"] {opacity:.68}
+.ambient[data-bankai="toshiro"] {opacity:.32}
+.ambient[data-bankai="yamamoto"] {
+  opacity:.51;
+  mask-image:linear-gradient(to right,black,#0007 25%,#0007 75%,black);
+}
+:global(body:has(article .prose)) .ambient[data-bankai] {
+  mask-image:linear-gradient(to right,black,#0004 24%,#0003 76%,black);
+}
 .sky {
   background:#050408;
   color:#fff7ee;

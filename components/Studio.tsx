@@ -75,14 +75,15 @@ export function bankai() {
 
 export function Studio() {
   const dialog = useRef<HTMLDialogElement>(null);
-  const [state,setState]=useState({ audio:false, red:false, earned:[] as string[] });
+  const [state,setState]=useState({ audio:false, red:false, form:"", earned:[] as string[] });
   const [toast,setToast]=useState("");
   useEffect(()=>{
     const update=()=>{
-      document.documentElement.dataset.form=read("form") || "byakuya";
+      const form=read("form") || "byakuya";
+      document.documentElement.dataset.form=form;
       const red=read("theme")==="bankai";
       document.documentElement.classList.toggle("bankai",red);
-      setState({audio:read("audio")==="on",red,earned:Object.keys(badges).filter(id=>read(id))});
+      setState({audio:read("audio")==="on",red,form,earned:Object.keys(badges).filter(id=>read(id))});
     };
     update();
     let timer=0;
@@ -102,7 +103,7 @@ export function Studio() {
     };
   },[]);
   return <>
-    <Bankai seal={bankai} menu={()=>dialog.current?.showModal()} enabled={state.audio} read={read} save={save}/>
+    <Bankai activeForm={state.red ? state.form : ""} seal={bankai} menu={()=>dialog.current?.showModal()} enabled={state.audio} read={read} save={save}/>
     {state.red && <button className="eclipse-key" aria-label="Open Bankai releases" title="Bankai releases" onClick={()=>openBankai()}>卍解</button>}
     <button className="p-2 text-accent" aria-label="Soul Society navigation and settings" onClick={()=>dialog.current?.showModal()}><Compass size={21}/></button>
     <dialog className="society" ref={dialog} aria-label="Soul Society">

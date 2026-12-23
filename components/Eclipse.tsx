@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import { Compass, Flower2, Moon, Snowflake, Flame, RotateCcw, Volume2, VolumeX, X } from "lucide-react";
 import { ReleaseArt } from "./ReleaseArt";
 import styles from "./Eclipse.module.css";
@@ -19,6 +20,7 @@ export function openBankai() {
 }
 
 interface Props {
+  activeForm:string;
   seal:()=>void;
   menu:()=>void;
   read:(key:string)=>string;
@@ -26,7 +28,7 @@ interface Props {
   enabled:boolean;
 }
 
-export function Bankai({seal,menu,read,save,enabled}:Props) {
+export function Bankai({activeForm,seal,menu,read,save,enabled}:Props) {
   const dialog=useRef<HTMLDialogElement>(null);
   const audio=useRef<HTMLAudioElement>(null);
   const [index,setIndex]=useState(0);
@@ -64,7 +66,15 @@ export function Bankai({seal,menu,read,save,enabled}:Props) {
     save("form",forms[i].id);
     voice(forms[i].id,play);
   }
-  return <dialog ref={dialog} className={styles.sky} aria-label="Bankai releases"
+  const background=forms.find(f=>f.id===activeForm);
+  return <>
+    {background && !take && createPortal(
+      <div className={styles.ambient} data-bankai={background.id} aria-hidden="true">
+        <ReleaseArt id={background.id} color={background.color} ambient/>
+      </div>,
+      document.body
+    )}
+    <dialog ref={dialog} className={styles.sky} aria-label="Bankai releases"
     style={{"--ink":form.color} as CSSProperties}
     onClose={()=>{audio.current?.pause();setTake(0);}}
     onKeyDown={e=>{
@@ -109,5 +119,6 @@ export function Bankai({seal,menu,read,save,enabled}:Props) {
         </a>
       </footer>
     </div>}
-  </dialog>;
+    </dialog>
+  </>;
 }
