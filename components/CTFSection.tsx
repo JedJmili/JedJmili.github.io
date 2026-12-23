@@ -25,7 +25,7 @@ export function CTFSection() {
               <ul className="space-y-3">
                 {ctf.records.map((r) => (
                   <li
-                    key={r.competition}
+                    key={`${r.competition}-${r.year}`}
                     className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 pb-3 last:border-0 last:pb-0"
                   >
                     <span className="text-sm text-textSecondary">

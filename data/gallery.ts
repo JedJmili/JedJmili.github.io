@@ -18,7 +18,16 @@ export interface GalleryPhoto {
  * list placeholders now and drop the real files in later — the layout stays clean.
  */
 export const gallery: GalleryPhoto[] = [
-  // Example entries — replace with your real team photos:
+  {
+    filename: "university-championship-2026.jpg",
+    caption: "Cybersecurity Tunisian University Championship 2026 — 1st Place",
+    alt: "The team holding the first-place prize check at the 2026 university championship.",
+  },
+  {
+    filename: "securinets-finals-2026.jpg",
+    caption: "Securinets International Finals 2026 — 2nd Place",
+    alt: "Five teammates showing their silver medals at the 2026 Securinets finals.",
+  },
    { filename: "Cybersphere.jpg", caption: "Cybersphere Advanced CTF 2026" },
    { filename: "cybercamp1.jpg", caption: "CyberCamp Android RE 2025" },
    { filename: "Scoreboard.jpg", caption: "Cybersphere Advanced CTF 2026 Scoreboard" },

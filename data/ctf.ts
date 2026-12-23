@@ -23,6 +23,8 @@ export const ctf = {
     { name: "Network Security", icon: "Network" },
   ] as CtfCategory[],
   records: [
+    { competition: "Cybersecurity Tunisian University Championship", result: "1st Place", year: "2026" },
+    { competition: "Securinets International Finals", result: "2nd Place", year: "2026" },
     { competition: "Cybersphere Advanced CTF", result: "1st Place", year: "2026" },
     { competition: "CyberCamp Android RE CTF", result: "1st Place", year: "2025" },
     { competition: "Securinets CTF Qualifiers", result: "Top 4 in Africa", year: "2025" },
