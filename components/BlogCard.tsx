@@ -6,8 +6,9 @@ export function BlogCard({ post }: { post: WriteupMeta }) {
   return (
     <Link
       href={`/writeups/${post.slug}`}
-      className="group flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface/60 transition-colors hover:border-accent/30"
+      className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface/60 transition-colors hover:border-accent/50 motion-safe:active:scale-[0.99]"
     >
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-gradient-to-r from-accent via-sky-100 to-accent motion-safe:transition-transform motion-safe:duration-300 group-hover:scale-x-100 group-focus-visible:scale-x-100" />
       {post.cover && (
         <div className="relative h-36 w-full overflow-hidden border-b border-border bg-background">
           {/* eslint-disable-next-line @next/next/no-img-element */}

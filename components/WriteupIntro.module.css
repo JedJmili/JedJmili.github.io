@@ -1,0 +1,111 @@
+.intro {
+  display: none;
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .intro {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    overflow: hidden;
+    pointer-events: none;
+    animation: finish 1050ms both;
+  }
+}
+
+.upper, .lower, .face {
+  position: absolute;
+  inset: 0;
+}
+
+.upper, .lower {
+  animation: split 500ms 510ms cubic-bezier(.65, 0, .2, 1) both;
+}
+
+.upper {
+  --travel: -65%;
+  clip-path: polygon(0 0, 100% 0, 100% 38%, 0 62%);
+}
+
+.lower {
+  --travel: 65%;
+  clip-path: polygon(0 calc(62% - 1px), 100% calc(38% - 1px), 100% 100%, 0 100%);
+}
+
+.face {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse at center, #103753aa, #060a11 74%),
+    linear-gradient(#38bdf817 1px, transparent 1px) center / 44px 44px,
+    linear-gradient(90deg, #38bdf817 1px, transparent 1px) center / 44px 44px,
+    #060a11;
+}
+
+.dial {
+  position: absolute;
+  width: 78vmin;
+  aspect-ratio: 1;
+  border: 1px solid #38bdf830;
+  border-radius: 50%;
+  box-shadow: 0 0 0 12px #38bdf807, inset 0 0 60px #38bdf809;
+}
+
+.dial::before {
+  content: "";
+  position: absolute;
+  inset: 3%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#7dd3fc66 0 .35deg, transparent .35deg 3deg);
+  mask-image: radial-gradient(closest-side, transparent 97%, black 97%);
+  animation: turn 1s ease-out both;
+}
+
+.label {
+  position: relative;
+  text-align: center;
+  width: min(90vw, 48rem);
+  animation: focus 260ms ease-out both;
+}
+
+.title {
+  margin-top: 1rem;
+  color: #f0f9ff;
+  font-size: clamp(1.6rem, min(5vw, 8vh), 3.5rem);
+  line-height: 1.08;
+  font-weight: 750;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.cut {
+  position: absolute;
+  inset: 0;
+  background: #ecfeff;
+  clip-path: polygon(0 62%, 100% 38%, 100% calc(38% + 2px), 0 calc(62% + 2px));
+  animation: slash 390ms 300ms both;
+}
+
+@keyframes slash {
+  from { transform: translate(-100%, 24%); }
+  60% { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(0, 0); opacity: 0; }
+}
+
+@keyframes split {
+  to { transform: translateY(var(--travel)); }
+}
+
+@keyframes turn {
+  from { transform: rotate(-24deg); }
+}
+
+@keyframes focus {
+  from { opacity: 0; transform: translateY(8px) scale(.97); }
+}
+
+@keyframes finish {
+  0%, 99% { visibility: visible; }
+  100% { visibility: hidden; }
+}

@@ -5,10 +5,10 @@ import { Calendar, Clock, Folder } from "lucide-react";
 import { getAllWriteups, getWriteup } from "@/lib/writeups";
 import { extractToc } from "@/lib/toc";
 import { mdxComponents } from "@/components/mdx";
-import { ZanpaktoIntro } from "@/components/ZanpaktoIntro";
+import { WriteupIntro } from "@/components/WriteupIntro";
 import { ReadingProgress } from "@/components/ReadingProgress";
 import { TableOfContents } from "@/components/TableOfContents";
-import { WriteupExitLink } from "@/components/WriteupExitLink";
+import Link from "next/link";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { Container } from "@/components/Container";
@@ -55,16 +55,16 @@ export default async function WriteupPage({
   return (
     <>
       <ReadingProgress />
-      <ZanpaktoIntro />
+      <WriteupIntro title={post.meta.title} category={post.meta.category} />
       <Navbar />
       <main className="pt-28 pb-24">
         <Container>
-          <WriteupExitLink
+          <Link
             href="/writeups"
             className="mb-8 inline-flex cursor-pointer text-sm text-textMuted transition-colors hover:text-accent"
           >
             ← All writeups
-          </WriteupExitLink>
+          </Link>
 
           <div className="lg:grid lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
             {/* Left: sticky table of contents (desktop) */}
