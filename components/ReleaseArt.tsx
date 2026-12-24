@@ -21,6 +21,17 @@ export function ReleaseArt({id,color,ambient=false}:{id:string;color:string;ambi
       x:rand(),y:rand(),z:rand(),a:rand()*tau,v:rand(),k:rand(),
     }));
     const petal=new Path2D("M0 0 Q-12 -11 -3 -21 L0 -17 L3 -21 Q13 -12 0 0");
+    const flake=new Path2D();
+    if(ambient && id==="toshiro"){
+      for(let i=0;i<6;i++){
+        const a=i*tau/6, x=Math.cos(a), y=Math.sin(a);
+        flake.moveTo(0,0);
+        flake.lineTo(x,y);
+        flake.moveTo(.8*x-.22*y,.8*y+.22*x);
+        flake.lineTo(.54*x,.54*y);
+        flake.lineTo(.8*x+.22*y,.8*y-.22*x);
+      }
+    }
     const draw=(now:number)=>{
       if(!media.matches) frame=requestAnimationFrame(draw);
       if(now-last<(ambient?48:30)) return;
@@ -131,12 +142,48 @@ export function ReleaseArt({id,color,ambient=false}:{id:string;color:string;ambi
           }
           ctx.restore();
         }
-        ctx.fillStyle="#e1fcff";
-        for(const p of particles.slice(0,210)){
-          ctx.globalAlpha=p.v*.82;
-          const x=(p.x-.5)*w+10*Math.sin(p.a+t);
-          const y=((p.y+.055*t)%1-.43)*h;
-          ctx.fillRect(x,y,p.z*3,p.z*3);
+        if(ambient){
+          // Preserve the muted wings while letting the snow catch more light.
+          ctx.globalCompositeOperation="destination-in";
+          ctx.globalAlpha=.4;
+          ctx.fillStyle="#fff";
+          ctx.fillRect(-cx,-cy,w,h);
+          ctx.globalCompositeOperation="source-over";
+          ctx.fillStyle="#ecfcff";
+          ctx.strokeStyle="#dcf8ff";
+          ctx.lineCap="round";
+          const count=Math.min(particles.length,Math.max(95,Math.round(w*h/4100)));
+          for(let i=0;i<count;i++){
+            const p=particles[i];
+            const near=i%7===0;
+            const depth=near ? .75+.25*p.z : p.z*.7;
+            const drift=(12+depth*25)*Math.sin(p.a+t*(.55+p.k*.55));
+            const x=(p.x-.5)*w+drift;
+            const y=(p.y*(h+32)+t*(34+depth*98))%(h+32)-cy-16;
+            ctx.globalAlpha=.48+depth*.5;
+            if(near){
+              const radius=5+4*p.v;
+              ctx.save();
+              ctx.translate(x,y);
+              ctx.rotate(p.a+t*(p.k-.5));
+              ctx.scale(radius,radius);
+              ctx.lineWidth=1.25/radius;
+              ctx.stroke(flake);
+              ctx.restore();
+            } else {
+              ctx.beginPath();
+              ctx.arc(x,y,.8+depth*2,0,tau);
+              ctx.fill();
+            }
+          }
+        } else {
+          ctx.fillStyle="#e1fcff";
+          for(const p of particles.slice(0,210)){
+            ctx.globalAlpha=p.v*.82;
+            const x=(p.x-.5)*w+10*Math.sin(p.a+t);
+            const y=((p.y+.055*t)%1-.43)*h;
+            ctx.fillRect(x,y,p.z*3,p.z*3);
+          }
         }
       } else {
         // Layers of rising flame with separate, faster currents of sparks.
