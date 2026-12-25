@@ -15,7 +15,9 @@ export function CertificationCard({
         <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-success/30 bg-success/10 text-success">
           <BadgeCheck className="h-5 w-5" aria-hidden="true" />
         </span>
-        <span className="font-mono text-xs text-textMuted">{cert.date}</span>
+        {(cert.status || cert.date) && (
+          <span className="font-mono text-xs text-textMuted">{cert.status || cert.date}</span>
+        )}
       </div>
       <h3 className="text-base font-semibold text-textPrimary">{cert.name}</h3>
       <p className="mt-1 text-sm text-textSecondary">{cert.organization}</p>
